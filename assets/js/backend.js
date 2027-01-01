@@ -211,40 +211,6 @@ export async function loadChild(kid) {
 // The message an admin copies and sends to a parent.
 export const parentMessage = (kid, email, pw) => `안녕하세요, Primer입니다.\n${kid || "학생"} 학생의 대시보드를 보실 수 있는 학부모 계정입니다.\n\n로그인: https://primeredu.org/login/\n이메일: ${email}\n${pw ? "비밀번호: " + pw : "비밀번호: 직접 정하신 비밀번호 (잊으셨다면 로그인 페이지의 '비밀번호 찾기')"}`;
 
-/* moving the old site's data (import.js) */
-export async function importTools(list) {
-  const { a, au, fs, db } = await connect(), at = (c, id) => fs.doc(db, c, id), now = () => fs.serverTimestamp();
-  const dues = await loadDeadlines(), had = new Set(dues.map(d => d.name));
-  for (const x of list) if (!had.has(x.name)) { const d = { ...x, date: x.date ? new Date(x.date + "T00:00:00+09:00") : null, users: [] }; dues.push({ ...d, id: await saveDeadline(null, d) }); }
-  const byName = new Map(dues.map(d => [d.name, d.id])), users = new Map((await loadUsers()).map(u => [u.email.toLowerCase(), u]));
-  const app = a.initializeApp(firebaseConfig, "import-" + Date.now()), auth = au.initializeAuth(app, { persistence: au.inMemoryPersistence });   // a second connection, so the admin stays logged in
-  // Makes a login and saves its lines in one step; the login is removed again if they can't be saved.
-  async function make(email, password, fill) {
-    const { user } = await au.createUserWithEmailAndPassword(auth, email, password);
-    try { const b = fs.writeBatch(db); fill(b, user.uid); await b.commit(); } catch (e) { await user.delete().catch(() => {}); throw e; }
-    return user.uid;
-  }
-  return {
-    async student({ email, name, student, ratings, deadlines }, again) {
-      const old = users.get(email); if (old?.admin || old?.children) throw Object.assign(new Error("role"), { code: "primer/other-role" });
-      const ids = deadlines.map(n => byName.get(n)).filter(Boolean), fill = (b, uid) => {
-        b.set(at("students", uid), { ...student, updatedAt: now() });
-        b.set(at("reviews", uid), { ratings, ...(ids.length ? { dues: fs.arrayUnion(...ids) } : {}), updatedAt: now() }, { merge: true });
-        ids.forEach(id => b.update(at("deadlines", id), { users: fs.arrayUnion(uid) }));
-      };
-      if (old) {
-        const here = (await fs.getDoc(at("students", old.uid))).exists(); if (here && !again) return { uid: old.uid, state: "kept" };
-        const b = fs.writeBatch(db); if (!old.member) b.update(at("users", old.uid), { member: true }); fill(b, old.uid); await b.commit();
-        return { uid: old.uid, state: here ? "replaced" : "new" };
-      }
-      // Nobody knows this password: students set their own with the reset email, or use Google.
-      const uid = await make(email, newPassword() + newPassword(), (b, id) => { b.set(at("users", id), { email, name: name.slice(0, 100), member: true, admin: false, createdAt: now() }); fill(b, id); });
-      users.set(email, { uid, email, member: true }); return { uid, state: "new" };
-    },
-    end: () => a.deleteApp(app).catch(() => {})
-  };
-}
-
 export function explain(e) {
   if (e.message === "not-ready") return NOT_READY;
   return ({

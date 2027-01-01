@@ -779,10 +779,3 @@ div.dash-wait{display:grid;gap:20px;justify-items:center}
 @media(max-width:700px){.sect-in .todo{grid-template-columns:minmax(0,1fr)}}
 .dueall,.dueall .who,.dueall .who *{min-width:0;overflow-wrap:anywhere}fieldset{min-width:0}
 .plist,.plist li,.pmsg{grid-template-columns:minmax(0,1fr)!important}.pwho b,.mlist b{overflow-wrap:anywhere}
-/* import from Bubble */
-#import{display:grid;gap:18px}#import p{margin:0;line-height:1.6}#import h2{font-size:22px;margin-top:14px}#iplan,#idone{display:grid;gap:16px}#iplan:empty,#idone:empty{display:none}
-.ifiles,.ilist{list-style:none;margin:0;padding:0}.ifiles li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair)}.ifiles b{font-weight:500;color:var(--gray)}.ifiles .has b{color:#14804a;font-weight:600}
-.ipick{position:relative;justify-self:start;display:inline-flex;align-items:center;cursor:pointer}.ipick input{position:absolute;inset:0;opacity:0;cursor:pointer}.ipick:focus-within{outline:3px solid #7f9cff;outline-offset:2px}
-.ilist{max-height:420px;overflow:auto;border:1px solid #cdd6ee;border-radius:20px;padding:4px 18px}.ilist li{display:grid;gap:2px;padding:12px 0;border-bottom:1px solid var(--hair);overflow-wrap:anywhere}.ilist li:last-child{border:0}.ilist span{font-size:15px;color:var(--gray);line-height:1.45}.ilist i{font-style:normal;color:#a34a00}
-.sure{display:flex;gap:12px;align-items:flex-start;line-height:1.5;cursor:pointer}.sure input{position:static;opacity:1;appearance:auto;-webkit-appearance:auto;flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--blue)}#import .ends .btn{width:auto;margin:0;padding:0 30px}.iprog{color:var(--gray)}a.forgot{display:block;text-align:center}
-#iplan,#idone{scroll-margin-top:96px}

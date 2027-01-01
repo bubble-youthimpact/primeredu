@@ -101,7 +101,6 @@ if (authForm) {
 const waiting = $("#waiting");
 if (waiting) api.account().then(a => !a ? location.replace("/login/") : a.member || a.admin || a.children?.length ? location.replace("/dashboard/") : $(".as", waiting).textContent = a.email).catch(e => console.error(e));
 if ($("#admin")) import("/assets/js/admin.js").then(m => m.start());
-if ($("#import")) import("/assets/js/import.js").then(m => m.start());
 document.querySelector(".panel")?.addEventListener("click", async e => { if (e.target.closest("[data-logout]")) { await api.logout(); location.href = "/"; } });
 $("#forgot")?.addEventListener("click", async e => {
   const f = e.target.closest(".panel").querySelector("form"), m = f.email.value.trim();

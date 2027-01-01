@@ -20,7 +20,7 @@ export async function start() {
 
   root.innerHTML = `<div class="mtools"><div class="mviews" role="group" aria-label="Show">${Object.entries(VIEWS).map(([k, [t]]) => `<button type="button" data-view="${k}">${t} <b></b></button>`).join("")}</div>
     <input class="inp" type="search" placeholder="Search name or email" aria-label="Search name or email"></div>
-    <p class="msg" role="alert" hidden></p><ul class="mlist"></ul><a class="forgot" href="/admin/import/">Import from Bubble</a><button type="button" class="forgot" data-logout>Log out</button>`;
+    <p class="msg" role="alert" hidden></p><ul class="mlist"></ul><button type="button" class="forgot" data-logout>Log out</button>`;
   const who = u => u.member ? `<a href="/admin/student/?id=${encodeURIComponent(u.uid)}">${esc(u.name || u.email)}</a>` : `<span>${esc(u.name || u.email)}</span>`;   // only consulting members have a dashboard to open
   const kids = u => u.children.map(id => list.find(x => x.uid === id)).filter(Boolean).map(who).join(", ");
   const count = () => $$("[data-view]", root).forEach(b => { b.setAttribute("aria-pressed", b.dataset.view === view); const n = list.filter(VIEWS[b.dataset.view][1]).length; $("b", b).textContent = n; if (b.dataset.view === "leave") b.hidden = !n && view !== "leave"; });

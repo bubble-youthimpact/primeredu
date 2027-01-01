@@ -139,7 +139,6 @@ function move(b) {
   touch(); drawAll();
   scrollBy(0, fresh[j].getBoundingClientRect().top - from[i]);   // the activity you move stays under your finger, so you can press again
   const arrow = d => $(`[data-move="${d}"]`, fresh[j]), to = arrow(by).disabled ? arrow(-by) : arrow(by); to.focus({ preventScroll: true });
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) [[i, j], [j, i]].forEach(([now, old]) => { const gap = from[old] - fresh[now].getBoundingClientRect().top; if (gap) fresh[now].animate([{ transform: `translateY(${gap}px)` }, { transform: "none" }], { duration: 220, easing: "ease-out" }); });
 }
 // For parents: the question and the answer as plain text, without a box to type in.
 const plain = l => esc(l.replace(/\n\(Max characters: \d+\)/g, "").replace(/\s*\*(?=$|\|)/g, "").replace("|", "\n")).replace(/\n/g, "<br>");

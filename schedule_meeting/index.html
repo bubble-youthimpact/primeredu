@@ -16,14 +16,23 @@
 <meta name="naver-site-verification" content="07a4b63cd2fd534a719baf3ce6fba2ab7eb37723">
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/favicon.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" href="/assets/fonts/pretendard-primer.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.css">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-N3M7710KLJ"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-N3M7710KLJ')</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-N3M7710KLJ');addEventListener('load',()=>setTimeout(()=>{const s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=G-N3M7710KLJ';document.head.append(s)},800))</script>
 <script type="module" src="/assets/js/app.js"></script>
+<link rel="modulepreload" href="/assets/js/backend.js">
+<link rel="modulepreload" href="/assets/js/firebase-config.js">
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
-<header class="head" id="head"></header>
+<header class="head" id="head"><div class="wrap"><a class="logo" href="/">Primer</a>
+      <nav class="main" aria-label="주 메뉴"><a href="/process/">컨설팅 절차</a><a href="/ec_consulting/">퍼스널 브랜딩</a><a href="/consulting/">원서 컨설팅</a><a href="/ec_rating/">EC 평가 기준</a></nav>
+      <a class="yi" href="https://youthimpact.com/kr" target="_blank" rel="noopener">EC 활동 전문 유스임팩트</a>
+      <a class="in" href="/login/">로그인</a>
+      <a class="btn cta-s" href="/schedule_meeting/">상담 신청</a>
+      <button class="burger" aria-label="메뉴 열기" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"></path></svg></button></div><script>try{var k=localStorage.getItem("primer-in"),a=document.querySelector("#head .in");if(k){a.textContent=k=="admin"?"Admin":"대시보드";a.href=k=="admin"?"/admin/":"/dashboard/"}}catch(e){}</script></header>
 <main>
 <section class="top mid"><div class="wrap"><div><h1 class="h1">상담 신청</h1></div></div></section><div class="wrap meet"><div class="panel"><form data-request="consultation"><div class="sw" role="radiogroup" aria-label="신청자"><label><input type="radio" name="who" value="학생" required checked><span>학생</span></label><label><input type="radio" name="who" value="보호자"><span>보호자</span></label><i></i></div>
 <div class="row2"><div class="field"><label for="name">학생 이름 <i>*</i></label><input class="inp" id="name" name="name" type="text" placeholder="성함을 입력해주세요." maxlength="100" required autocomplete="name"></div><div class="field"><label for="phone">연락처 <i>*</i></label><input class="inp" id="phone" name="phone" type="tel" placeholder="010-0000-0000" maxlength="40" required autocomplete="tel"></div></div>
@@ -33,6 +42,6 @@
 <div class="field pills " role="radiogroup" aria-label="Primer 컨설팅에 대해서 어떻게 알게 되셨나요?"><span class="lb">Primer 컨설팅에 대해서 어떻게 알게 되셨나요?&nbsp;<i>*</i></span><div><label><input type="radio" name="source" value="지인 추천" required><span>지인 추천</span></label><label><input type="radio" name="source" value="카톡 채널" required><span>카톡 채널</span></label><label><input type="radio" name="source" value="블로그" required><span>블로그</span></label><label><input type="radio" name="source" value="인스타그램" required><span>인스타그램</span></label><label><input type="radio" name="source" value="유튜브" required><span>유튜브</span></label><label><input type="radio" name="source" value="신문 기사" required><span>신문 기사</span></label><label><input type="radio" name="source" value="문자" required><span>문자</span></label><label><input type="radio" name="source" value="기타" required><span>기타</span></label></div></div>
 <button class="btn">상담 신청</button></form></div></div>
 </main>
-<footer class="foot" id="foot"></footer>
+<footer class="foot" id="foot"><div class="wrap"><a class="logo" href="/">Primer</a><nav aria-label="하단 메뉴"><a href="/process/">컨설팅 절차</a><a href="/ec_consulting/">퍼스널 브랜딩</a><a href="/consulting/">원서 컨설팅</a><a href="/ec_rating/">EC 평가 기준</a><a href="https://youthimpact.com/kr" target="_blank" rel="noopener">EC 활동 전문 유스임팩트</a><a href="/schedule_meeting/">상담 신청</a><a href="/login/">로그인</a></nav><p>© PrimerEdu. All rights reserved.<span class="docs"><a href="/terms/">이용약관</a><a href="/privacy/">개인정보 처리방침</a></span></p></div></footer>
 </body>
 </html>

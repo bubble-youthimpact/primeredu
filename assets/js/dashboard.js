@@ -393,10 +393,13 @@ function agree(student) {
 export async function start(openMenu) {
   root = $("#dash"); dirty = new Set(); boss = form = kids = kid = null; adding = false; parents = []; dueWord = ""; noteDrafts = {}; dueOpen = new Set(); Object.keys(folds).forEach(k => delete folds[k]);
   const forAdmin = "admin" in root.dataset, id = forAdmin && new URLSearchParams(location.search).get("id");
+  // Starts loading the answers right away, while the account is still being checked.
+  const role = api.known(), soon = forAdmin ? role === "admin" && id ? { who: api.loadUser(id), all: api.loadStudent(id), folks: api.loadParents(id) } : {} : role === "member" ? { all: api.loadStudent() } : {};
+  Object.values(soon).forEach(p => p.catch(() => {})); const get = (p, again) => p ? p.catch(again) : again();
   try {
     const u = await api.user(); if (!u) return location.replace("/login/?next=" + encodeURIComponent(location.pathname + (forAdmin ? location.search : "")));
     const who = await api.account(); if (forAdmin && who.admin && id) {
-      const s = await api.loadUser(id); if (!s?.member) return location.replace("/admin/");
+      const s = await get(soon.who, () => api.loadUser(id)); if (!s?.member) return location.replace("/admin/");
       boss = { ...s, uid: id };
     } else if (forAdmin) return location.replace(who.admin ? "/admin/" : "/dashboard/");
     else if (!who.member && who.children?.length && !who.admin) {
@@ -406,7 +409,7 @@ export async function start(openMenu) {
       kid = kids.find(k => k.uid === lastKid()) || kids[0];
     } else if (!who.member) return location.replace(who.admin ? "/admin/" : "/waiting/");
     else if (!who.agreedAt) await agree(true);   // moved from the old site by an admin: they agree at the first login
-    const [all, folks] = await Promise.all([kid ? api.loadChild(kid.uid) : api.loadStudent(boss?.uid), boss ? api.loadParents(boss.uid) : []]);
+    const [all, folks] = await Promise.all([kid ? api.loadChild(kid.uid) : get(soon.all, () => api.loadStudent(boss?.uid)), boss ? get(soon.folks, () => api.loadParents(boss.uid)) : []]);
     ({ student: data, review, deadlines } = all); parents = folks;
     my = { name: who.name, email: who.email, ways: boss ? {} : await api.ways(), leaveAt: who.leaveAt?.toDate?.() || who.leaveAt || null };
   } catch (e) { console.error(e); root.innerHTML = '<p class="dash-wait">Could not load the dashboard. Please refresh the page.</p>'; return; }

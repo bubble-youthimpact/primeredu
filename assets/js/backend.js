@@ -12,10 +12,15 @@ export function connect() {
     const auth = au.getAuth(app);
     auth.languageCode = "ko";   // emails to reset a password are in Korean
     await auth.authStateReady();
+    if (!auth.currentUser) remember(""); else if (!known()) remember("user");
     return { a, au, fs, auth, db: fs.getFirestore(app) };
   })();
   return core;
 }
+// Who used this browser last: "admin", "member", "parent", "user" or "". Only for the button in the header and to start loading sooner; the database rules decide what someone can see.
+export const known = () => { try { return localStorage.getItem("primer-in") || ""; } catch { return ""; } };
+const remember = r => { if (r === known()) return; try { r ? localStorage.setItem("primer-in", r) : localStorage.removeItem("primer-in"); } catch { /* storage is off */ } dispatchEvent(new Event("primer-role")); };
+export const warm = () => { connect().catch(() => {}); };
 export async function user() { return ready ? (await connect()).auth.currentUser : null; }
 
 export async function submit(kind, data) {
@@ -38,7 +43,10 @@ async function enroll(joining) {
   await fs.setDoc(at, me);
   return me;
 }
-export async function account() { return await user() ? mine ||= enroll() : null; }
+export async function account() {
+  if (!await user()) return null;
+  const me = await (mine ||= enroll()); remember(me.admin ? "admin" : me.member ? "member" : me.children?.length ? "parent" : "user"); return me;
+}
 // A problem here must not block the sign-up itself: the line is made on the next page instead.
 const joined = () => enroll(true).catch(e => console.warn("The account line was not saved", e));
 export async function loadUsers() {
@@ -66,7 +74,7 @@ export async function google(joining) {
   await r.user.delete().catch(() => au.signOut(auth));
   throw Object.assign(new Error("no account"), { code: "primer/no-account" });
 }
-export async function logout() { const { au, auth } = await connect(); await au.signOut(auth); }
+export async function logout() { const { au, auth } = await connect(); await au.signOut(auth); remember(""); }
 export async function resetPassword(email) { const { au, auth } = await connect(); await au.sendPasswordResetEmail(auth, email); }
 
 /* settings: a person's own account */
@@ -153,8 +161,8 @@ export async function assignDeadline(id, uid, on) {
 /* parents: users/{uid}.children lists the students whose dashboard the account can open, without changing it */
 export async function loadParents(kid) {
   const { fs, db } = await connect();
-  return (await fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("children", "array-contains", kid)))).docs.map(d => ({ uid: d.id, ...d.data() }))
-    .reduce(async (all, p) => [...await all, { ...p, password: await firstPassword(p.uid) }], []);
+  const { docs } = await fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("children", "array-contains", kid)));
+  return Promise.all(docs.map(async d => ({ uid: d.id, ...d.data(), password: await firstPassword(d.id) })));
 }
 // passwords/{uid}: the password made for a parent, kept so an admin can send it again. Only admins can read it.
 async function firstPassword(uid) {

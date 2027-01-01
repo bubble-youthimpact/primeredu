@@ -20,10 +20,14 @@ if (head) {
       ${authLinks(u).map(([h, t]) => `<a class="in" href="${h}">${t}</a>`).join("")}
       <a class="btn cta-s" href="/schedule_meeting/">상담 신청</a>
       <button class="burger" aria-label="메뉴 열기" aria-expanded="false">${ico("bars")}</button></div>`;
+  };
+  // The header is already in the page. It is only drawn again for someone who is logged in; that is remembered in this browser, so Firebase is not needed here.
+  const show = again => {
+    const role = api.known(), u = role ? { admin: role === "admin" } : null;
+    if (u || again || !head.firstElementChild) draw(u);
     $(".burger", head).onclick = () => siteMenu(u);
   };
-  draw(null);
-  if (api.ready) api.user().then(async u => u && draw(await api.account().catch(() => u))).catch(() => {});
+  show(); addEventListener("primer-role", () => show(true));   // on pages that do check the account
 }
 // The full-screen menu on phones and tablets. rows: { href, text, icon, end, on, tab, out }; more: the second, smaller list.
 // The bar on top is the site's own header, so nothing moves when the menu opens: only the three lines turn into an X.
@@ -55,7 +59,7 @@ const siteMenu = u => openMenu({
   more: [{ href: "/schedule_meeting/", text: "상담 신청", icon: talk, on: location.pathname === "/schedule_meeting/" }, ...authLinks(u).map(([href, text]) => ({ href, text, icon: person, on: location.pathname === href })), { href: "https://youthimpact.com/kr", text: "EC 활동 전문 유스임팩트", icon: '<img src="/assets/img/ui/process-logo-orange.webp" alt="" width="24" height="24">' }]
 });
 const foot = $("#foot");
-if (foot) foot.innerHTML = `<div class="wrap"><a class="logo" href="/">Primer</a><nav aria-label="하단 메뉴">${[...links.slice(1), ["/login/", "로그인"]].map(([h, t]) => `<a href="${h}"${h[0] === "/" ? "" : ' target="_blank" rel="noopener"'}>${t}</a>`).join("")}</nav><p>© PrimerEdu. All rights reserved.<span class="docs"><a href="/terms/">이용약관</a><a href="/privacy/">개인정보 처리방침</a></span></p></div>`;
+if (foot && !foot.firstElementChild) foot.innerHTML = `<div class="wrap"><a class="logo" href="/">Primer</a><nav aria-label="하단 메뉴">${[...links.slice(1), ["/login/", "로그인"]].map(([h, t]) => `<a href="${h}"${h[0] === "/" ? "" : ' target="_blank" rel="noopener"'}>${t}</a>`).join("")}</nav><p>© PrimerEdu. All rights reserved.<span class="docs"><a href="/terms/">이용약관</a><a href="/privacy/">개인정보 처리방침</a></span></p></div>`;
 
 /* forms */
 const say = (f, t, ok) => { let m = $(".msg", f); if (!m) { m = document.createElement("p"); m.className = "msg"; m.setAttribute("role", "alert"); f.append(m); } m.textContent = t; m.classList.toggle("ok", !!ok); };
@@ -71,6 +75,7 @@ const done = {
     <a class="btn" href="/">돌아가기</a></div>`,
   other: `<div class="done"><img src="/assets/img/ui/schedule_meeting-thankyou.webp" alt=""><b style="font-size:24px">신청이 완료되었습니다.</b><p>확인 후 연락드리겠습니다.</p><a class="btn" href="/">홈으로</a></div>`
 };
+$$("form[data-request]").forEach(f => f.addEventListener("focusin", api.warm, { once: true }));   // gets Firebase ready while the form is being filled in
 $$("form[data-request]").forEach(f => run(f, async d => {
   await api.submit(f.dataset.request, d);
   f.innerHTML = done[f.dataset.request] || done.other;
@@ -108,9 +113,12 @@ $("#forgot")?.addEventListener("click", async e => {
   try { await api.resetPassword(m); say(f, "가입된 이메일이라면 비밀번호 재설정 메일이 발송됩니다.", true); } catch (err) { say(f, api.explain(err)); }
 });
 if (location.pathname.startsWith("/commonapp")) location.replace("/dashboard/"); // old Bubble address
-if ($(".hero")) import("/assets/js/hero.js").then(m => m.start($(".hero")));
+if ($(".hero")) requestAnimationFrame(() => setTimeout(() => import("/assets/js/hero.js").then(m => $(".hero") && m.start($(".hero")))));   // after the text is on the screen
 if ($("#dash")) import("/assets/js/dashboard.js").then(m => m.start(openMenu));
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) $$("video").forEach(v => { v.pause(); v.removeAttribute("autoplay"); v.controls = true; });
+// Videos start after the page itself, and the ones further down just before they are needed.
+const videos = () => $$("video[data-src]").forEach(v => new IntersectionObserver((seen, io) => { if (!seen.some(x => x.isIntersecting)) return; io.disconnect(); if (v.dataset.poster) v.poster = v.dataset.poster; v.src = v.dataset.src; }, { rootMargin: "700px 0px" }).observe(v));
+document.readyState === "complete" ? videos() : addEventListener("load", videos, { once: true });
 // Header menu: one thin line stretches from link to link, and rests under the current page (the look is in style.css).
 document.addEventListener("pointerover", e => {
   const bar = document.querySelector(".head .main"); if (!bar || e.pointerType !== "mouse") return;

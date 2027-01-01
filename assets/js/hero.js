@@ -43,10 +43,10 @@ export function start(hero) {
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);
   const u = n => gl.getUniformLocation(pr, n), ur = u("r"), ut = u("t");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let seen = true, on = false;
+  let seen = true, on = false, last = 0;
   const size = () => { const k = Math.min(devicePixelRatio || 1, 1.25) * (phone ? 1 : .8); cv.width = box.clientWidth * k; cv.height = box.clientHeight * k; gl.viewport(0, 0, cv.width, cv.height); };
   const paint = now => { gl.uniform2f(ur, cv.width, cv.height); gl.uniform1f(ut, 6 + now / 2300); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-  const loop = now => { if (!seen || !cv.isConnected) { on = false; return; } paint(now); requestAnimationFrame(loop); };
+  const loop = now => { if (!seen || !cv.isConnected) { on = false; return; } if (now - last > 30) { last = now; paint(now); } requestAnimationFrame(loop); };
   const go = () => { if (!on && !still) { on = true; requestAnimationFrame(loop); } };
   size(); paint(0); box.append(cv); requestAnimationFrame(() => cv.classList.add("on")); go();
   new ResizeObserver(() => { size(); paint(performance.now()); }).observe(box);

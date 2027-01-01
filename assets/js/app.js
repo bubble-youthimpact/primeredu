@@ -28,9 +28,9 @@ if (head) {
   const draw = u => {
     head.innerHTML = `<div class="wrap"><a class="logo" href="/">Primer</a>
       <nav class="main" aria-label="주 메뉴">${nav.map(([h, t]) => `<a href="${h}"${location.pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+      <button type="button" role="switch" aria-checked="false" class="mode" data-mode aria-label="다크 모드">${MOON}${SUN}</button>
       <a class="yi" href="https://youthimpact.com/kr" target="_blank" rel="noopener">EC 활동 전문 유스임팩트</a>
       ${authLinks(u).map(([h, t]) => `<a class="in" href="${h}">${t}</a>`).join("")}
-      <button type="button" role="switch" aria-checked="false" class="mode" data-mode aria-label="다크 모드">${MOON}${SUN}</button>
       <a class="btn cta-s" href="/schedule_meeting/">상담 신청</a>
       <button class="burger" aria-label="메뉴 열기" aria-expanded="false">${ico("bars")}</button></div>`;
   };

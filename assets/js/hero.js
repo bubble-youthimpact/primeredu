@@ -1,7 +1,7 @@
 // Home hero: a blue gradient that moves like slow water, drawn live with WebGL. Falls back to a still image.
 const VERT = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 const FRAG = `precision highp float;
-uniform vec2 r;uniform float t;
+uniform vec2 r;uniform float t,n;
 // Navy (#0B0F33) at the top, through Primer blue, brightening down to white (y runs from 0 at the top to 1 at the bottom).
 vec3 ramp(float y){
   vec3 c=vec3(.043,.059,.200);
@@ -9,10 +9,10 @@ vec3 ramp(float y){
   c=mix(c,vec3(.063,.094,.690),smoothstep(.25+D,.37+D,y));
   c=mix(c,vec3(.094,.157,.824),smoothstep(.33+D,.44+D,y));
   c=mix(c,vec3(.173,.298,.941),smoothstep(.39+D,.53+D,y));
-  c=mix(c,vec3(.357,.518,1.),smoothstep(.51+D*.5,.67,y));
-  c=mix(c,vec3(.612,.737,1.),smoothstep(.61,.77,y));
-  c=mix(c,vec3(.839,.894,1.),smoothstep(.75,.90,y));
-  return mix(c,vec3(1.),smoothstep(.88,.985,y));
+  c=mix(c,mix(vec3(.357,.518,1.),vec3(.150,.230,.800),n),smoothstep(.51+D*.5,.67,y));
+  c=mix(c,mix(vec3(.612,.737,1.),vec3(.090,.130,.500),n),smoothstep(.61,.77,y));
+  c=mix(c,mix(vec3(.839,.894,1.),vec3(.055,.075,.260),n),smoothstep(.75,.90,y));
+  return mix(c,mix(vec3(1.),vec3(.039,.051,.141),n),smoothstep(.88,.985,y));
 }
 float glow(vec2 q,vec2 o,vec2 s){vec2 d=(q-o)/s;return exp(-dot(d,d));}
 void main(){
@@ -41,14 +41,15 @@ export function start(hero) {
   gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);
-  const u = n => gl.getUniformLocation(pr, n), ur = u("r"), ut = u("t");
+  const u = n => gl.getUniformLocation(pr, n), ur = u("r"), ut = u("t"), un = u("n");   // n: 1 in dark mode, where the bottom ends in the dark page color
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let seen = true, on = false, last = 0;
   const size = () => { const k = Math.min(devicePixelRatio || 1, 1.25) * (phone ? 1 : .8); cv.width = box.clientWidth * k; cv.height = box.clientHeight * k; gl.viewport(0, 0, cv.width, cv.height); };
-  const paint = now => { gl.uniform2f(ur, cv.width, cv.height); gl.uniform1f(ut, 6 + now / 2300); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const paint = now => { gl.uniform2f(ur, cv.width, cv.height); gl.uniform1f(ut, 6 + now / 2300); gl.uniform1f(un, document.documentElement.dataset.theme === "dark" ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const loop = now => { if (!seen || !cv.isConnected) { on = false; return; } if (now - last > 30) { last = now; paint(now); } requestAnimationFrame(loop); };
   const go = () => { if (!on && !still) { on = true; requestAnimationFrame(loop); } };
   size(); paint(0); box.append(cv); requestAnimationFrame(() => cv.classList.add("on")); go();
   new ResizeObserver(() => { size(); paint(performance.now()); }).observe(box);
+  addEventListener("primer-theme", () => cv.isConnected && paint(performance.now()));
   new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) go(); }).observe(box);
 }

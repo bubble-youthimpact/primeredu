@@ -402,7 +402,7 @@ function agree(student) {
   }; });
 }
 
-export async function start(openMenu) {
+export async function start(openMenu, modeRow) {
   root = $("#dash"); dirty = new Set(); boss = form = kids = kid = null; adding = false; parents = []; dueWord = ""; noteDrafts = {}; dueOpen = new Set(); Object.keys(folds).forEach(k => delete folds[k]);
   const forAdmin = "admin" in root.dataset, id = forAdmin && new URLSearchParams(location.search).get("id");
   // Starts loading the answers right away, while the account is still being checked.
@@ -427,11 +427,12 @@ export async function start(openMenu) {
   } catch (e) { console.error(e); root.innerHTML = '<p class="dash-wait">Could not load the dashboard. Please refresh the page.</p>'; return; }
   const items = Object.entries(TABS).filter(([k]) => k !== "settings"), back = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
   root.innerHTML = `${boss ? `<div class="viewing"><a href="/admin/">← Members</a><p><b>${esc(boss.name || boss.email)}</b>${boss.name ? `<span>${esc(boss.email)}</span>` : ""}</p><button type="button" data-toparents>Parents <b>${parents.length}</b></button></div>` : ""}
-    <div class="dash-in"><button class="burger" aria-label="Open menu"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><nav class="side" aria-label="Dashboard">${items.map(([k, t]) => `<a href="${href(k)}" data-tab="${k}">${ICON[k]}<span>${t.title}</span><span></span></a>`).join("")}${boss ? "" : `<a class="quiet first" href="${href("settings")}" data-tab="settings">${ICON.settings}<span>Settings</span><span></span></a>`}<a class="quiet${boss ? " first" : ""}" href="/">${back}<span>Back to Primer</span></a><button class="quiet" data-out><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M9.500 12H20M16 8l4 4-4 4"/></svg><span>Log out</span></button></nav><div class="board"></div></div><div class="nag" role="status" hidden><span></span><button type="button" data-saveall>Save</button></div>`;
+    <div class="dash-in"><button class="burger" aria-label="Open menu"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><nav class="side" aria-label="Dashboard">${items.map(([k, t]) => `<a href="${href(k)}" data-tab="${k}">${ICON[k]}<span>${t.title}</span><span></span></a>`).join("")}${boss ? "" : `<a class="quiet first" href="${href("settings")}" data-tab="settings">${ICON.settings}<span>Settings</span><span></span></a>`}${modeRow("Dark mode", boss ? "quiet first" : "quiet")}<a class="quiet" href="/">${back}<span>Back to Primer</span></a><button class="quiet" data-out><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M9.500 12H20M16 8l4 4-4 4"/></svg><span>Log out</span></button></nav><div class="board"></div></div><div class="nag" role="status" hidden><span></span><button type="button" data-saveall>Save</button></div>`;
   tab = fromPath(); draw();
 
   $(".burger", root).onclick = () => {
     const m = openMenu({
+      mode: "Dark mode",
       rows: items.map(([k, t]) => ({ href: href(k), text: t.title, icon: ICON[k], end: mark(k), on: k === tab, tab: k })),
       more: [...(boss ? [{ href: "/admin/", text: "Members", icon: ICON.profile }] : []), ...(boss ? [] : [{ href: href("settings"), text: "Settings", icon: ICON.settings, on: tab === "settings", tab: "settings" }]), { href: "/", text: "Back to Primer", icon: back }, { text: "Log out", icon: $(".side [data-out] svg", root).outerHTML }]
     });

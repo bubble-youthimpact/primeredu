@@ -7,6 +7,18 @@ const P = {
 };
 const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
+/* light and dark mode: light until someone switches; the choice is kept in this browser (a tiny script in each page's head applies it before anything is drawn) */
+const MOON = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>', SUN = '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></svg>';
+const isDark = () => document.documentElement.dataset.theme === "dark";
+const markMode = () => $$("[data-mode]").forEach(b => b.setAttribute("aria-checked", isDark()));
+const setMode = dark => { if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme; markMode(); dispatchEvent(new Event("primer-theme")); };
+const modeRow = (text, cls = "") => `<button type="button" role="switch" aria-checked="${isDark()}" class="moderow ${cls}" data-mode>${MOON}<span>${text}</span><span class="sw2"><i></i></span></button>`;
+if (!window.primerMode) {
+  window.primerMode = true;
+  document.addEventListener("click", e => { if (!e.target.closest?.("[data-mode]")) return; const dark = !isDark(); try { localStorage.setItem("primer-theme", dark ? "dark" : "light"); } catch { /* storage is off */ } setMode(dark); });
+  addEventListener("storage", e => { if (e.key === "primer-theme") setMode(e.newValue === "dark"); });   // other open tabs follow
+}
+
 /* header, menu, footer */
 const nav = [["/process/", "컨설팅 절차"], ["/ec_consulting/", "퍼스널 브랜딩"], ["/consulting/", "원서 컨설팅"], ["/ec_rating/", "EC 평가 기준"]];
 const links = [["/", "홈"], ...nav, ["https://youthimpact.com/kr", "EC 활동 전문 유스임팩트"], ["/schedule_meeting/", "상담 신청"]];
@@ -18,6 +30,7 @@ if (head) {
       <nav class="main" aria-label="주 메뉴">${nav.map(([h, t]) => `<a href="${h}"${location.pathname === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
       <a class="yi" href="https://youthimpact.com/kr" target="_blank" rel="noopener">EC 활동 전문 유스임팩트</a>
       ${authLinks(u).map(([h, t]) => `<a class="in" href="${h}">${t}</a>`).join("")}
+      <button type="button" role="switch" aria-checked="false" class="mode" data-mode aria-label="다크 모드">${MOON}${SUN}</button>
       <a class="btn cta-s" href="/schedule_meeting/">상담 신청</a>
       <button class="burger" aria-label="메뉴 열기" aria-expanded="false">${ico("bars")}</button></div>`;
   };
@@ -25,7 +38,7 @@ if (head) {
   const show = again => {
     const role = api.known(), u = role ? { admin: role === "admin" } : null;
     if (u || again || !head.firstElementChild) draw(u);
-    $(".burger", head).onclick = () => siteMenu(u);
+    $(".burger", head).onclick = () => siteMenu(u); markMode();
   };
   show(); addEventListener("primer-role", () => show(true));   // on pages that do check the account
 }
@@ -33,12 +46,12 @@ if (head) {
 // The bar on top is the site's own header, so nothing moves when the menu opens: only the three lines turn into an X.
 const menuRow = r => r.href ? `<a href="${esc(r.href)}"${r.tab ? ` data-tab="${r.tab}"` : ""}${r.on ? ' aria-current="page"' : ""}${r.href[0] === "/" ? "" : ' target="_blank" rel="noopener"'}>${r.icon || ""}<span>${esc(r.text)}</span>${r.end || ""}${ico("arrow")}</a>`
   : `<button data-out>${r.icon || ""}<span>${esc(r.text)}</span>${ico("arrow")}</button>`;
-function openMenu({ rows, more, cta }) {
+function openMenu({ rows, more, cta, mode = "다크 모드" }) {
   const m = document.createElement("div");
   m.className = "menu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "메뉴");
   m.tabIndex = -1;
   m.innerHTML = `<div class="head"><div class="wrap"><a class="logo" href="/">Primer</a>${cta ? '<a class="btn cta-s" href="/schedule_meeting/">상담 신청</a>' : ""}<button class="menu-x" aria-label="메뉴 닫기">${ico("x")}</button></div></div>
-    <nav>${rows.map(menuRow).join("")}</nav><nav class="more">${more.map(menuRow).join("")}</nav>`;
+    <nav>${rows.map(menuRow).join("")}</nav><nav class="more">${modeRow(mode)}${more.map(menuRow).join("")}</nav>`;
   const wide = matchMedia("(min-width:1181px)");
   const close = e => { m.remove(); document.body.style.overflow = ""; removeEventListener("keydown", key); wide.removeEventListener("change", close); if (!e?.detail) $(".burger")?.focus(); };   // after a mouse click or a tap there is no need for the focus ring
   const key = e => {
@@ -114,7 +127,7 @@ $("#forgot")?.addEventListener("click", async e => {
 });
 if (location.pathname.startsWith("/commonapp")) location.replace("/dashboard/"); // old Bubble address
 if ($(".hero")) requestAnimationFrame(() => setTimeout(() => import("/assets/js/hero.js").then(m => $(".hero") && m.start($(".hero")))));   // after the text is on the screen
-if ($("#dash")) import("/assets/js/dashboard.js").then(m => m.start(openMenu));
+if ($("#dash")) import("/assets/js/dashboard.js").then(m => m.start(openMenu, modeRow));
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) $$("video").forEach(v => { v.pause(); v.removeAttribute("autoplay"); v.controls = true; });
 // Videos start after the page itself, and the ones further down just before they are needed.
 const videos = () => $$("video[data-src]").forEach(v => new IntersectionObserver((seen, io) => { if (!seen.some(x => x.isIntersecting)) return; io.disconnect(); if (v.dataset.poster) v.poster = v.dataset.poster; v.src = v.dataset.src; }, { rootMargin: "700px 0px" }).observe(v));

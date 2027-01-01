@@ -132,3 +132,6 @@ div.dash-wait{display:grid;gap:20px;justify-items:center}
 @media(max-width:700px){.sect-in .todo{grid-template-columns:minmax(0,1fr)}}
 .dueall,.dueall .who,.dueall .who *{min-width:0;overflow-wrap:anywhere}fieldset{min-width:0}
 .plist,.plist li,.pmsg{grid-template-columns:minmax(0,1fr)!important}.pwho b,.mlist b{overflow-wrap:anywhere}
+/* activities: arrows to change the order */
+.move{display:flex;gap:6px;flex:none}.move button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #cdd6ee;border-radius:50%;background:#fff;color:var(--blue);cursor:pointer;transition:background .15s,border-color .15s}.move svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.move button:hover{background:var(--sky);border-color:var(--blue)}.move button:focus-visible{outline:3px solid #7f9cff;outline-offset:2px}.move button:disabled{color:#b4bcd6;background:none;border-color:#e3e8f5;cursor:default}
+@media(max-width:700px){.sect .fold>summary:has(.move){flex-wrap:wrap;gap:10px 14px}.fold>summary:has(.move)>span:first-child{flex:1 1 calc(100% - 40px);order:-2}.fold>summary:has(.move):after{order:-1}.move{margin-left:auto;gap:8px}}

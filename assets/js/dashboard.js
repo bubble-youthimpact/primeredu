@@ -126,7 +126,20 @@ const ICON = Object.fromEntries(Object.entries({
 const folds = {};   // which activities and honors are open, by tab
 function foldLine(at) {
   const [k, i] = at.split("."), f = TABS[tab].sections.flatMap(x => x[1]).find(x => x[0] === k), row = part()[k][i], [d, a] = tally(f[3][2](+i + 1), row);
-  return `<span><h3>${f[3][1]} ${+i + 1}</h3><small>${esc(f[3][3](row)) || (filled(row) ? "No title yet" : "Not filled in yet")}</small></span>${d === a ? OK : `<span class="state-n">${d}/${a}</span>`}`;
+  return `<span><h3>${f[3][1]} ${+i + 1}</h3><small>${esc(f[3][3](row)) || (filled(row) ? "No title yet" : "Not filled in yet")}</small></span>${d === a ? OK : `<span class="state-n">${d}/${a}</span>`}${tab === "activities" && !kid && part()[k].length > 1 ? `<span class="move">${mover(at, -1, +i === 0)}${mover(at, 1, +i === part()[k].length - 1)}</span>` : ""}`;
+}
+// Activities: the arrows that change the order.
+const mover = (at, by, off) => `<button type="button" data-move="${by}" data-of="${at}"${off ? " disabled" : ""} aria-label="Move Activity ${+at.split(".")[1] + 1} ${by < 0 ? "up" : "down"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${by < 0 ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6"}"/></svg></button>`;
+function move(b) {
+  const [k, n] = b.dataset.of.split("."), i = +n, by = +b.dataset.move, j = i + by, list = part()[k], open = folds[tab] ||= new Set(), a = k + "." + i, z = k + "." + j;
+  [list[i], list[j]] = [list[j], list[i]];
+  const was = [open.has(a), open.has(z)]; open[was[1] ? "add" : "delete"](a); open[was[0] ? "add" : "delete"](z);
+  const cards = () => $$(".fold", root), from = cards().map(c => c.getBoundingClientRect().top), box = document.createElement("div");
+  box.innerHTML = rows(k, list, TABS[tab].sections.flatMap(x => x[1]).find(x => x[0] === k)[3]); const fresh = [...box.children]; cards().forEach((c, x) => c.replaceWith(fresh[x]));
+  touch(); drawAll();
+  scrollBy(0, fresh[j].getBoundingClientRect().top - from[i]);   // the activity you move stays under your finger, so you can press again
+  const arrow = d => $(`[data-move="${d}"]`, fresh[j]), to = arrow(by).disabled ? arrow(-by) : arrow(by); to.focus({ preventScroll: true });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) [[i, j], [j, i]].forEach(([now, old]) => { const gap = from[old] - fresh[now].getBoundingClientRect().top; if (gap) fresh[now].animate([{ transform: `translateY(${gap}px)` }, { transform: "none" }], { duration: 220, easing: "ease-out" }); });
 }
 // For parents: the question and the answer as plain text, without a box to type in.
 const plain = l => esc(l.replace(/\n\(Max characters: \d+\)/g, "").replace(/\s*\*(?=$|\|)/g, "").replace("|", "\n")).replace(/\n/g, "<br>");
@@ -438,6 +451,7 @@ export async function start(openMenu) {
     if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); e.stopPropagation(); return go(a.dataset.tab); }
     const b = e.target.closest("button"); if (!b) return;
     if ("out" in b.dataset) return out();
+    if (b.dataset.move) { e.preventDefault(); return move(b); }
     if (b.dataset.due) return onDue(b);
     if (b.dataset.par) return onParent(b);
     if ("leave" in b.dataset) return leave(b);

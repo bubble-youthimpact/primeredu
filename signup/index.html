@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>회원가입 | Primer</title>
+<meta name="description" content="Primer 회원가입">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Primer (프라이머)">
+<meta property="og:title" content="회원가입 | Primer">
+<meta property="og:description" content="Primer 회원가입">
+<meta property="og:url" content="https://primeredu.org/signup/">
+<meta property="og:image" content="https://primeredu.org/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="naver-site-verification" content="07a4b63cd2fd534a719baf3ce6fba2ab7eb37723">
+<link rel="icon" href="/assets/img/favicon.png">
+<link rel="apple-touch-icon" href="/assets/img/favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N3M7710KLJ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-N3M7710KLJ')</script>
+<script type="module" src="/assets/js/app.js"></script>
+</head>
+<body>
+<header class="head" id="head"></header>
+<main>
+<section class="top mid"><div class="wrap"><div><h1 class="h1">회원가입</h1></div></div></section><div class="wrap meet signin"><div class="panel">
+<form id="signup"><div class="field"><label for="name">이름</label><input class="inp" id="name" name="name" placeholder="이름을 입력해주세요." autocomplete="name" maxlength="100" pattern=".*\S.*" title="이름을 입력해주세요." required></div>
+<div class="field"><label for="email">이메일</label><input class="inp" id="email" name="email" type="email" placeholder="이메일을 입력해주세요." autocomplete="email" maxlength="200" required></div>
+<div class="field"><label for="password">비밀번호</label><div class="pwbox"><input class="inp" id="password" name="password" type="password" placeholder="8자 이상 입력해주세요." autocomplete="new-password" minlength="8" maxlength="200" required><button type="button" class="eye" aria-label="비밀번호 보기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 4l16 16"/></svg></button></div></div>
+<div class="field"><label for="password2">비밀번호 확인</label><div class="pwbox"><input class="inp" id="password2" name="password2" type="password" placeholder="비밀번호를 한 번 더 입력해주세요." autocomplete="new-password" maxlength="200" required><button type="button" class="eye" aria-label="비밀번호 보기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 4l16 16"/></svg></button></div><p class="pwnote" role="status"></p></div>
+<label class="consent"><input type="checkbox" id="agree" name="agree" required><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.500 12.500l4.300 4.300 8.700-9.300"/></svg></span><span><a href="/terms/" target="_blank">이용약관</a> 및 <a href="/privacy/" target="_blank">개인정보 처리방침</a>에 동의합니다. <i>*</i></span></label>
+<button class="btn">회원가입</button></form>
+<div class="ordiv"><span>또는</span></div>
+<button type="button" class="gbtn" id="google"><img src="/assets/img/ui/google.svg" alt="" width="22" height="22">Google로 회원가입</button>
+<p class="acct">이미 계정이 있으신가요? <a href="/login/">로그인</a></p></div></div>
+</main>
+<footer class="foot" id="foot"></footer>
+</body>
+</html>
